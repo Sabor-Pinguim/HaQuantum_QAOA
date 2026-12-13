@@ -33,9 +33,9 @@ The **Hub ↔ Point 2** leg creates the core trade-off: it is the fastest segmen
 
 The problem is encoded with *one-hot* binary variables `x_{i,t} ∈ {0, 1}` (**16 qubits** for `N = 4` locations) and solved using a `p = 1` QAOA circuit in Ket, optimized with **COBYLA** (SciPy) and sampled with `2048` shots.
 
-$$
+```math
 H_{\text{total}} = \alpha H_{\text{carbon}} + \beta H_{\text{time}} + H_{\text{TSP}}
-$$
+```
 
 Adjusting the business weights `α` (CO₂) and `β` (time) dynamically shifts the optimal route:
 
@@ -53,21 +53,21 @@ Adjusting the business weights `α` (CO₂) and `β` (time) dynamically shifts t
 
 **Carbon emissions:**
 
-$$
+```math
 H_{\text{carbon}} = \sum_{t=0}^{n-1} \sum_{i \neq j} e_{ij} x_{i,t} x_{j,(t+1)\bmod n}
-$$
+```
 
 **Travel time:**
 
-$$
+```math
 H_{\text{time}} = \sum_{t=0}^{n-1} \sum_{i \neq j} t_{ij} x_{i,t} x_{j,(t+1)\bmod n}
-$$
+```
 
 **TSP feasibility constraints (*one-hot*):**
 
-$$
+```math
 H_{\text{TSP}} = A \sum_{i=0}^{n-1} \left(\sum_{t=0}^{n-1} x_{i,t} - 1\right)^2 + A \sum_{t=0}^{n-1} \left(\sum_{i=0}^{n-1} x_{i,t} - 1\right)^2
-$$
+```
 
 **Scalability:**
 

@@ -33,9 +33,9 @@ O trecho **Hub ↔ Ponto 2** cria o dilema central: é o mais rápido (**10 min*
 
 O problema é codificado com variáveis binárias *one-hot* `x_{i,t} ∈ {0, 1}` (**16 qubits** para `N = 4` localidades) e resolvido com um circuito QAOA (`p = 1`) em Ket, otimizado via **COBYLA** (SciPy) e amostrado com `2048` *shots*.
 
-$$
+```math
 H_{\text{total}} = \alpha H_{\text{carbono}} + \beta H_{\text{tempo}} + H_{\text{TSP}}
-$$
+```
 
 Ajustar os pesos de negócio `α` (CO₂) e `β` (tempo) altera dinamicamente a rota escolhida:
 
@@ -53,21 +53,21 @@ Ajustar os pesos de negócio `α` (CO₂) e `β` (tempo) altera dinamicamente a 
 
 **Emissão de carbono:**
 
-$$
+```math
 H_{\text{carbono}} = \sum_{t=0}^{n-1} \sum_{i \neq j} e_{ij} x_{i,t} x_{j,(t+1)\bmod n}
-$$
+```
 
 **Tempo de viagem:**
 
-$$
+```math
 H_{\text{tempo}} = \sum_{t=0}^{n-1} \sum_{i \neq j} t_{ij} x_{i,t} x_{j,(t+1)\bmod n}
-$$
+```
 
 **Restrições de viabilidade do TSP (*one-hot*):**
 
-$$
+```math
 H_{\text{TSP}} = A \sum_{i=0}^{n-1} \left(\sum_{t=0}^{n-1} x_{i,t} - 1\right)^2 + A \sum_{t=0}^{n-1} \left(\sum_{i=0}^{n-1} x_{i,t} - 1\right)^2
-$$
+```
 
 **Escalabilidade:**
 
