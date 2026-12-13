@@ -31,18 +31,20 @@ The **Hub ↔ Point 2** leg creates the core trade-off: it is the fastest segmen
 
 ## Quantum Approach (QUBO & QAOA)
 
-The problem is encoded with *one-hot* binary variables $x_{i,t} \in \{0, 1\}$ (**16 qubits** for $N = 4$ locations) and solved using a $p = 1$ QAOA circuit in Ket, optimized with **COBYLA** (SciPy) and sampled with `2048` shots.
+The problem is encoded with *one-hot* binary variables `x_{i,t} ∈ {0, 1}` (**16 qubits** for `N = 4` locations) and solved using a `p = 1` QAOA circuit in Ket, optimized with **COBYLA** (SciPy) and sampled with `2048` shots.
 
-$$H_{\text{total}} = \alpha \, H_{\text{carbon}} + \beta \, H_{\text{time}} + H_{\text{TSP}}$$
+$$
+H_{\text{total}} = \alpha H_{\text{carbon}} + \beta H_{\text{time}} + H_{\text{TSP}}
+$$
 
-Adjusting the business weights $\alpha$ (CO₂) and $\beta$ (time) dynamically shifts the optimal route:
+Adjusting the business weights `α` (CO₂) and `β` (time) dynamically shifts the optimal route:
 
-| Scenario | Weights ($\alpha, \beta$) | Optimal Route | Time | CO₂ | QUBO Cost |
+| Scenario | Weights (α, β) | Optimal Route | Time | CO₂ | QUBO Cost |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Green** | $\alpha = 3,\; \beta = 1$ | `0 → 1 → 2 → 3 → 0` | 70 min | 45 kg | 205.0 |
-| **Balanced** | $\alpha = 1,\; \beta = 1$ | `0 → 1 → 2 → 3 → 0` | 70 min | 45 kg | 115.0 |
-| **Main (Notebook)** | $\alpha = 1,\; \beta = 2$ | `0 → 1 → 3 → 2 → 0` | 50 min | 75 kg | 175.0 |
-| **Express** | $\alpha = 1,\; \beta = 3$ | `0 → 1 → 3 → 2 → 0` | 50 min | 75 kg | 225.0 |
+| **Green** | `α = 3, β = 1` | `0 → 1 → 2 → 3 → 0` | 70 min | 45 kg | 205.0 |
+| **Balanced** | `α = 1, β = 1` | `0 → 1 → 2 → 3 → 0` | 70 min | 45 kg | 115.0 |
+| **Main (Notebook)** | `α = 1, β = 2` | `0 → 1 → 3 → 2 → 0` | 50 min | 75 kg | 175.0 |
+| **Express** | `α = 1, β = 3` | `0 → 1 → 3 → 2 → 0` | 50 min | 75 kg | 225.0 |
 
 <details>
 <summary><strong>Full Hamiltonian formulation & scalability table</strong></summary>
@@ -51,24 +53,30 @@ Adjusting the business weights $\alpha$ (CO₂) and $\beta$ (time) dynamically s
 
 **Carbon emissions:**
 
-$$H_{\text{carbon}} = \sum_{t=0}^{n-1} \sum_{i \neq j} e_{ij} \, x_{i,t} \, x_{j,(t+1)\bmod n}$$
+$$
+H_{\text{carbon}} = \sum_{t=0}^{n-1} \sum_{i \neq j} e_{ij} x_{i,t} x_{j,(t+1)\bmod n}
+$$
 
 **Travel time:**
 
-$$H_{\text{time}} = \sum_{t=0}^{n-1} \sum_{i \neq j} t_{ij} \, x_{i,t} \, x_{j,(t+1)\bmod n}$$
+$$
+H_{\text{time}} = \sum_{t=0}^{n-1} \sum_{i \neq j} t_{ij} x_{i,t} x_{j,(t+1)\bmod n}
+$$
 
 **TSP feasibility constraints (*one-hot*):**
 
-$$H_{\text{TSP}} = A \sum_{i=0}^{n-1} \left(\sum_{t=0}^{n-1} x_{i,t} - 1\right)^2 + A \sum_{t=0}^{n-1} \left(\sum_{i=0}^{n-1} x_{i,t} - 1\right)^2$$
+$$
+H_{\text{TSP}} = A \sum_{i=0}^{n-1} \left(\sum_{t=0}^{n-1} x_{i,t} - 1\right)^2 + A \sum_{t=0}^{n-1} \left(\sum_{i=0}^{n-1} x_{i,t} - 1\right)^2
+$$
 
 **Scalability:**
 
-| Locations ($n$) | Qubits ($n^2$) | Possible Routes $(n-1)!$ | Regime |
+| Locations (n) | Qubits (n²) | Possible Routes (n-1)! | Regime |
 | :---: | :---: | :---: | :--- |
 | 4 | 16 | 6 | Trivial classical / QAOA demo |
 | 10 | 100 | 362,880 | QAOA starts becoming competitive |
-| 20 | 400 | $\approx 1.2 \times 10^{17}$ | Heuristics / QAOA & VQE |
-| 50 | 2,500 | $\approx 6.0 \times 10^{62}$ | Classically intractable |
+| 20 | 400 | ≈ 1.2 × 10¹⁷ | Heuristics / QAOA & VQE |
+| 50 | 2,500 | ≈ 6.0 × 10⁶² | Classically intractable |
 
 </details>
 

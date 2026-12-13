@@ -31,18 +31,20 @@ O trecho **Hub ↔ Ponto 2** cria o dilema central: é o mais rápido (**10 min*
 
 ## Abordagem Quântica (QUBO & QAOA)
 
-O problema é codificado com variáveis binárias *one-hot* $x_{i,t} \in \{0, 1\}$ (**16 qubits** para $N = 4$ localidades) e resolvido com um circuito QAOA ($p = 1$) em Ket, otimizado via **COBYLA** (SciPy) e amostrado com `2048` *shots*.
+O problema é codificado com variáveis binárias *one-hot* `x_{i,t} ∈ {0, 1}` (**16 qubits** para `N = 4` localidades) e resolvido com um circuito QAOA (`p = 1`) em Ket, otimizado via **COBYLA** (SciPy) e amostrado com `2048` *shots*.
 
-$$H_{\text{total}} = \alpha \, H_{\text{carbono}} + \beta \, H_{\text{tempo}} + H_{\text{TSP}}$$
+$$
+H_{\text{total}} = \alpha H_{\text{carbono}} + \beta H_{\text{tempo}} + H_{\text{TSP}}
+$$
 
-Ajustar os pesos de negócio $\alpha$ (CO₂) e $\beta$ (tempo) altera dinamicamente a rota escolhida:
+Ajustar os pesos de negócio `α` (CO₂) e `β` (tempo) altera dinamicamente a rota escolhida:
 
-| Cenário | Pesos ($\alpha, \beta$) | Rota Ótima | Tempo | CO₂ | Custo QUBO |
+| Cenário | Pesos (α, β) | Rota Ótima | Tempo | CO₂ | Custo QUBO |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Sustentável** | $\alpha = 3,\; \beta = 1$ | `0 → 1 → 2 → 3 → 0` | 70 min | 45 kg | 205.0 |
-| **Equilibrado** | $\alpha = 1,\; \beta = 1$ | `0 → 1 → 2 → 3 → 0` | 70 min | 45 kg | 115.0 |
-| **Principal (Notebook)** | $\alpha = 1,\; \beta = 2$ | `0 → 1 → 3 → 2 → 0` | 50 min | 75 kg | 175.0 |
-| **Expresso** | $\alpha = 1,\; \beta = 3$ | `0 → 1 → 3 → 2 → 0` | 50 min | 75 kg | 225.0 |
+| **Sustentável** | `α = 3, β = 1` | `0 → 1 → 2 → 3 → 0` | 70 min | 45 kg | 205.0 |
+| **Equilibrado** | `α = 1, β = 1` | `0 → 1 → 2 → 3 → 0` | 70 min | 45 kg | 115.0 |
+| **Principal (Notebook)** | `α = 1, β = 2` | `0 → 1 → 3 → 2 → 0` | 50 min | 75 kg | 175.0 |
+| **Expresso** | `α = 1, β = 3` | `0 → 1 → 3 → 2 → 0` | 50 min | 75 kg | 225.0 |
 
 <details>
 <summary><strong>Formulação completa do Hamiltoniano e escalabilidade</strong></summary>
@@ -51,24 +53,30 @@ Ajustar os pesos de negócio $\alpha$ (CO₂) e $\beta$ (tempo) altera dinamicam
 
 **Emissão de carbono:**
 
-$$H_{\text{carbono}} = \sum_{t=0}^{n-1} \sum_{i \neq j} e_{ij} \, x_{i,t} \, x_{j,(t+1)\bmod n}$$
+$$
+H_{\text{carbono}} = \sum_{t=0}^{n-1} \sum_{i \neq j} e_{ij} x_{i,t} x_{j,(t+1)\bmod n}
+$$
 
 **Tempo de viagem:**
 
-$$H_{\text{tempo}} = \sum_{t=0}^{n-1} \sum_{i \neq j} t_{ij} \, x_{i,t} \, x_{j,(t+1)\bmod n}$$
+$$
+H_{\text{tempo}} = \sum_{t=0}^{n-1} \sum_{i \neq j} t_{ij} x_{i,t} x_{j,(t+1)\bmod n}
+$$
 
 **Restrições de viabilidade do TSP (*one-hot*):**
 
-$$H_{\text{TSP}} = A \sum_{i=0}^{n-1} \left(\sum_{t=0}^{n-1} x_{i,t} - 1\right)^2 + A \sum_{t=0}^{n-1} \left(\sum_{i=0}^{n-1} x_{i,t} - 1\right)^2$$
+$$
+H_{\text{TSP}} = A \sum_{i=0}^{n-1} \left(\sum_{t=0}^{n-1} x_{i,t} - 1\right)^2 + A \sum_{t=0}^{n-1} \left(\sum_{i=0}^{n-1} x_{i,t} - 1\right)^2
+$$
 
 **Escalabilidade:**
 
-| Localidades ($n$) | Qubits ($n^2$) | Rotas possíveis $(n-1)!$ | Regime |
+| Localidades (n) | Qubits (n²) | Rotas possíveis (n-1)! | Regime |
 | :---: | :---: | :---: | :--- |
 | 4 | 16 | 6 | Clássico trivial / QAOA demonstrativo |
 | 10 | 100 | 362.880 | QAOA começa a ser competitivo |
-| 20 | 400 | $\approx 1{,}2 \times 10^{17}$ | Heurísticas / QAOA & VQE |
-| 50 | 2.500 | $\approx 6{,}0 \times 10^{62}$ | Intratável classicamente |
+| 20 | 400 | ≈ 1,2 × 10¹⁷ | Heurísticas / QAOA & VQE |
+| 50 | 2.500 | ≈ 6,0 × 10⁶² | Intratável classicamente |
 
 </details>
 
